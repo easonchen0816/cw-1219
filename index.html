@@ -112,8 +112,9 @@
     text-decoration: none; display: block; text-align: center;
   }
   .choice { animation: pop .3s backwards; }
-  .choice:active, .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
-  .choice.used { opacity: .4; text-decoration: line-through; }
+  .choice:not(:disabled):active, .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+  /* already-picked wrong answers: greyed out and not tappable (keep ink color; iOS greys disabled text on its own) */
+  .choice.used { opacity: .4; text-decoration: line-through; color: var(--ink); -webkit-text-fill-color: var(--ink); }
   @keyframes pop { from { opacity: 0; transform: scale(.8); } }
 
   /* title screen */
@@ -301,6 +302,7 @@ function showButtons(list) {
   list.forEach(({ label, cls, onClick }, idx) => {
     const b = document.createElement('button');
     b.className = 'choice' + (cls ? ' ' + cls : '');
+    b.disabled = cls === 'used';
     b.textContent = label;
     b.style.animationDelay = idx * 0.08 + 's';
     b.onclick = (e) => { e.stopPropagation(); choicesEl.classList.remove('show'); sfx.tick(); onClick(); };
