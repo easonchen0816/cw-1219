@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#D9C196">
+<meta name="robots" content="noindex, nofollow">
+<title>給陳依靖小公主 🎂</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --milktea: #D9C196;
+    --cream: #F2F1F0;
+    --apricot: #F2BE7E;
+    --coral: #F2836B;
+    --ink: #0D0D0D;
+    --line: 2px solid var(--ink);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    font-family: "Huninn", -apple-system, "PingFang TC", "Noto Sans TC", "Heiti TC", sans-serif;
+    color: var(--ink);
+    -webkit-user-select: none; user-select: none;
+    touch-action: manipulation;
+  }
+  body {
+    background-color: var(--milktea);
+    /* faint isometric grid, like the line-art map */
+    background-image:
+      repeating-linear-gradient(30deg, transparent 0 46px, rgba(13,13,13,.07) 46px 47px),
+      repeating-linear-gradient(-30deg, transparent 0 46px, rgba(13,13,13,.07) 46px 47px);
+  }
+  #stage {
+    position: fixed; inset: 0;
+    height: 100vh; height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 16px);
+  }
+
+  /* drifting doodles */
+  .doodle {
+    position: fixed; bottom: -40px; pointer-events: none; z-index: 0;
+    border: 1.5px solid var(--ink); border-radius: 50%;
+    animation: rise linear forwards;
+  }
+  .doodle.spark { border: none; border-radius: 0; font-size: 18px; line-height: 1; }
+  @keyframes rise { to { transform: translateY(-115vh) rotate(40deg); opacity: 0; } }
+
+  /* character */
+  #portrait-wrap {
+    position: relative; z-index: 1;
+    flex: 1 1 auto; min-height: 0; width: 100%;
+    display: flex; align-items: flex-end; justify-content: center;
+    margin-bottom: -34px; /* tuck the cut-off bottom of the photo behind the dialogue box */
+  }
+  /* line-art party doodles in the corners (style of the reference map) */
+  .deco { position: fixed; z-index: 0; pointer-events: none; width: var(--s); animation: sway 3s ease-in-out infinite alternate; }
+  @keyframes sway { from { transform: rotate(calc(var(--r) - 4deg)); } to { transform: rotate(calc(var(--r) + 4deg)) translateY(-6px); } }
+  #portrait {
+    position: relative;
+    max-width: min(80vw, 380px); max-height: 100%;
+    object-fit: contain; object-position: bottom;
+    /* white sticker outline around the cut-out */
+    filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 -3px 0 #fff);
+    opacity: 0; transform: translateY(40px) scale(.94);
+    transition: opacity .15s ease, transform .35s cubic-bezier(.2, 1.4, .4, 1);
+    will-change: transform, opacity;
+  }
+  #portrait.show { opacity: 1; transform: none; }
+  #portrait.shake { animation: shake .45s; }
+  @keyframes shake {
+    0%, 100% { translate: 0; }
+    20% { translate: -12px; rotate: -2deg; }
+    40% { translate: 12px; rotate: 2deg; }
+    60% { translate: -8px; rotate: 0deg; }
+    80% { translate: 8px; }
+  }
+
+  /* dialogue box: a speech card like the map's info bubbles */
+  #dialog {
+    position: relative; z-index: 3; width: 100%; max-width: 520px;
+    background: #fff; border: var(--line); border-radius: 16px;
+    padding: 26px 18px 20px; min-height: 132px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  #name {
+    position: absolute; top: -16px; left: 16px;
+    background: var(--ink); color: #fff; font-weight: 700;
+    padding: 5px 16px; border-radius: 10px; font-size: 15px;
+  }
+  #text { font-size: 19px; line-height: 1.65; min-height: 3.3em; white-space: pre-wrap; }
+  #next {
+    position: absolute; right: 16px; bottom: 8px; color: var(--coral);
+    font-size: 15px; animation: bob .8s ease-in-out infinite alternate; visibility: hidden;
+  }
+  @keyframes bob { to { transform: translateY(4px); } }
+
+  /* choices / buttons */
+  #choices {
+    position: relative; z-index: 4; width: 100%; max-width: 520px;
+    display: none; flex-direction: column; gap: 12px; margin: 0 0 16px;
+  }
+  #choices.show { display: flex; }
+  .choice, .btn {
+    font: inherit; font-size: 18px; font-weight: 700; color: var(--ink);
+    padding: 13px 16px; border-radius: 14px;
+    border: var(--line); background: var(--cream);
+    box-shadow: 4px 4px 0 var(--ink);
+    text-decoration: none; display: block; text-align: center;
+  }
+  .choice { animation: pop .3s backwards; }
+  .choice:active, .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+  .choice.used { opacity: .4; text-decoration: line-through; }
+  @keyframes pop { from { opacity: 0; transform: scale(.8); } }
+
+  /* title screen */
+  #title {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: inherit; transition: opacity .5s;
+  }
+  #title.hide { opacity: 0; pointer-events: none; }
+  .card {
+    position: relative; width: 100%; max-width: 360px; text-align: center;
+    background: #fff; border: var(--line); border-radius: 20px;
+    padding: 34px 22px 24px; box-shadow: 6px 6px 0 var(--ink);
+    animation: pop .45s cubic-bezier(.2, 1.4, .4, 1);
+  }
+  .card .tag {
+    position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: #fff; font-size: 14px; font-weight: 700;
+    padding: 5px 14px; border-radius: 10px; white-space: nowrap;
+  }
+  .card .lead { font-size: 20px; line-height: 1.8; margin: 4px 0 24px; }
+  .card .btn { width: 100%; }
+  .btn.pulse { animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.05); } }
+
+  /* final card */
+  #final {
+    position: fixed; inset: 0; z-index: 8; display: none;
+    align-items: center; justify-content: center; padding: 22px;
+    background: rgba(217, 193, 150, .7);
+    -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+  }
+  #final.show { display: flex; }
+  .card .row { margin: 12px 0; font-size: 15px; }
+  .card .row b { display: block; font-size: 28px; margin-top: 2px; }
+  /* 粉圓 lacks 蕼, so the whole place name uses the iPhone system font to keep all four characters matching */
+  .card .row.place b { color: var(--coral); font-family: -apple-system, "PingFang TC", sans-serif; }
+  .card .btn { margin-top: 18px; }
+  .card .replay {
+    display: block; margin: 16px auto 0; background: none; border: none;
+    font: inherit; font-size: 14px; color: var(--ink); opacity: .55; text-decoration: underline;
+  }
+
+  /* greeting page: faces popping everywhere */
+  #faces { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+  .face {
+    position: absolute; width: var(--w);
+    filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 2px 0 #fff);
+    transform: translate(-50%, -50%) rotate(var(--r));
+    animation: facepop .5s cubic-bezier(.2, 1.6, .4, 1) backwards, wobble 1.6s ease-in-out infinite alternate;
+    animation-delay: var(--d), calc(var(--d) + .5s);
+  }
+  @keyframes facepop { from { transform: translate(-50%, -50%) scale(0) rotate(0); } }
+  @keyframes wobble { to { transform: translate(-50%, -54%) rotate(calc(var(--r) * -1)); } }
+
+  #mute {
+    position: fixed; z-index: 20;
+    top: calc(env(safe-area-inset-top) + 10px); right: 12px;
+    width: 40px; height: 40px; border-radius: 50%;
+    border: var(--line); background: #fff; font-size: 18px; display: none;
+  }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+</style>
+</head>
+<body>
+
+<svg class="deco" style="--s:84px;--r:-8deg;top:calc(env(safe-area-inset-top) + 18px);left:10px" viewBox="0 0 100 120"><g stroke="#0D0D0D" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M38 70q-6 20 4 45M68 62q8 22-4 50" fill="none"/><ellipse cx="38" cy="42" rx="22" ry="27" fill="#F2836B"/><ellipse cx="68" cy="36" rx="20" ry="25" fill="#F2BE7E"/><path d="M35 69l3-2 3 2z" fill="#F2836B"/><path d="M65 61l3-2 3 2z" fill="#F2BE7E"/><path d="M27 32q3-9 12-11" fill="none" stroke="#fff"/></g></svg>
+<svg class="deco" style="--s:72px;--r:10deg;top:calc(env(safe-area-inset-top) + 70px);right:14px;animation-delay:-1s" viewBox="0 0 100 100"><g stroke="#0D0D0D" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="20" y="45" width="60" height="45" fill="#F2F1F0"/><rect x="14" y="32" width="72" height="15" fill="#F2BE7E"/><rect x="44" y="32" width="12" height="58" fill="#F2836B"/><path d="M50 32c-10-18-28-10-18 0zM50 32c10-18 28-10 18 0z" fill="#F2836B"/></g></svg>
+<svg class="deco" style="--s:78px;--r:-6deg;top:38%;left:8px;animation-delay:-2s" viewBox="0 0 100 100"><g stroke="#0D0D0D" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M8 88h84"/><rect x="15" y="60" width="70" height="28" rx="4" fill="#F2F1F0"/><rect x="27" y="38" width="46" height="22" rx="4" fill="#F2BE7E"/><path d="M42 38V26M58 38V26"/><path d="M42 26q-4-6 0-11 4 5 0 11zM58 26q-4-6 0-11 4 5 0 11z" fill="#F2836B"/><text x="50" y="81" font-size="17" font-weight="800" text-anchor="middle" fill="#0D0D0D" stroke="none" font-family="Huninn,-apple-system,sans-serif">26</text></g></svg>
+<svg class="deco" style="--s:62px;--r:14deg;top:34%;right:10px;animation-delay:-.5s" viewBox="0 0 100 100"><g stroke="#0D0D0D" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M50 12L78 85H22z" fill="#F2F1F0"/><path d="M42 34l20 10M34 56l36 14" stroke="#F2836B" stroke-width="6"/><path d="M50 12L78 85H22z" fill="none"/><circle cx="50" cy="11" r="7" fill="#F2BE7E"/></g></svg>
+<div id="faces"></div>
+
+<div id="stage">
+  <div id="portrait-wrap"><img id="portrait" alt=""></div>
+  <div id="choices"></div>
+  <div id="dialog">
+    <div id="name">嘉偉</div>
+    <div id="text"></div>
+    <div id="next">▼</div>
+  </div>
+</div>
+
+<div id="title">
+  <div class="card">
+    <p class="lead">妳不錯嘛~這都被妳找到ㄌ，<br>不愧是我的女朋友，<br>準備好迎接<br>更艱難的挑戰了嗎？</p>
+    <button class="btn pulse" id="start">準備好了</button>
+  </div>
+</div>
+
+<div id="final">
+  <div class="card">
+    <div class="tag">第一站</div>
+    <div class="row">⏰ 時間<b>12/19 12:30</b></div>
+    <div class="row place">📍 地點<b>蕼蒔荳留</b></div>
+    <a class="btn" href="https://maps.app.goo.gl/6CERvrCbAoeXNDi76?g_st=ic" target="_blank" rel="noopener">打開Google Map 📍</a>
+    <button class="replay" id="replay">再玩一次</button>
+  </div>
+</div>
+
+<button id="mute" aria-label="靜音">🔊</button>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ---------- the story ---------- */
+const IMG = {
+  greeting1: 'img/greeting_1.webp',
+  greeting2: 'img/greeting_2.webp',
+  appointment: 'img/appointment.webp',
+  wrong: 'img/wrong.webp',
+  pointing: 'img/pointing.webp',
+  goodJob: 'img/good_job.webp',
+};
+
+const INTRO = [
+  { img: 'appointment', text: '我要問妳一個非常非常嚴肅的問題...' },
+];
+
+const QUESTION = '誰是世界上最~~~聰明，\n最~~~可愛的寶貝呢？';
+
+const CHOICES = [
+  { label: '球球!', wrong: '球球圓圓都很可愛，\n但有比我聰明嗎！錯!!' },
+  { label: '大白!', wrong: '大白大白~可愛可愛~\n但錯!!' },
+  { label: '嘉偉!', wrong: '妳蠻懂的嘛~\n但今天不是我，錯!!' },
+  { label: '是我!!!', right: true },
+];
+
+const OUTRO = [
+  { img: 'pointing', text: '答~~~對囉!!\n就是妳!!!', fx: 'confetti' },
+  { img: 'goodJob', text: '恭喜妳完成了所有艱鉅的挑戰，\n準備好踏上今天的慶生之旅了嗎？', button: '嗯嗯嗯嗯嗯!' },
+  { img: 'greeting1', text: '祝!!陳依靖小公主 26歲誕辰，\n大大大快樂!!!\n請壽星準備前往今天的第一站', fx: 'faces', music: 'birthday', button: '在哪裡在哪裡!' },
+  { img: 'appointment', text: '12/19 中午12:30，\n到 蕼蒔荳留 找我，不見不散。', fx: 'clearFaces' },
+];
+
+/* ---------- engine ---------- */
+const $ = (id) => document.getElementById(id);
+const portrait = $('portrait'), textEl = $('text'), nextEl = $('next'), choicesEl = $('choices');
+
+// preload AND decode every photo up front (kept in an array so Safari doesn't drop them),
+// so swapping the portrait never waits on image decoding
+if (document.fonts && document.fonts.load) {
+  const ALL_TEXT = [INTRO, OUTRO].flat().map((l) => l.text + (l.button || '')).join('') + QUESTION + CHOICES.map((c) => c.label + (c.wrong || '')).join('');
+  document.fonts.load('19px Huninn', ALL_TEXT).catch(() => {});
+}
+const PRELOADED = Object.values(IMG).map((src) => { const i = new Image(); i.src = src; i.decode && i.decode().catch(() => {}); return i; });
+
+let typing = null, fullText = '', onDone = null, waiting = null;
+
+function showImg(key, shake) {
+  const src = IMG[key];
+  if (portrait.getAttribute('src') !== src) {
+    // swap immediately (images are preloaded) so the new photo, its shake and the text all start together
+    portrait.classList.remove('show');
+    portrait.src = src;
+    requestAnimationFrame(() => requestAnimationFrame(() => portrait.classList.add('show')));
+  }
+  if (shake) {
+    portrait.classList.remove('shake');
+    void portrait.offsetWidth;
+    portrait.classList.add('shake');
+  }
+}
+
+function type(text, done) {
+  clearInterval(typing);
+  fullText = text; onDone = done; waiting = null;
+  textEl.textContent = ''; nextEl.style.visibility = 'hidden';
+  const chars = Array.from(text);
+  let i = 0;
+  typing = setInterval(() => {
+    textEl.textContent += chars[i++];
+    if (i % 2 === 0) sfx.blip();
+    if (i >= chars.length) finishTyping();
+  }, 55);
+}
+
+function finishTyping() {
+  clearInterval(typing); typing = null;
+  textEl.textContent = fullText;
+  const cb = onDone; onDone = null;
+  if (cb) cb();
+}
+
+function showButtons(list) {
+  choicesEl.innerHTML = '';
+  list.forEach(({ label, cls, onClick }, idx) => {
+    const b = document.createElement('button');
+    b.className = 'choice' + (cls ? ' ' + cls : '');
+    b.textContent = label;
+    b.style.animationDelay = idx * 0.08 + 's';
+    b.onclick = (e) => { e.stopPropagation(); choicesEl.classList.remove('show'); sfx.tick(); onClick(); };
+    choicesEl.appendChild(b);
+  });
+  choicesEl.classList.add('show');
+}
+
+function play(lines, then) {
+  const queue = lines.slice();
+  const step = () => {
+    const line = queue.shift();
+    if (!line) { then && then(); return; }
+    showImg(line.img, line.shake);
+    if (line.fx === 'confetti') { sfx.yay(); setTimeout(confetti, 150); } // let the photo pop in first
+    if (line.fx === 'faces') { faces(); sfx.yay(); setTimeout(confetti, 150); }
+    if (line.fx === 'clearFaces') $('faces').innerHTML = '';
+    if (line.music) audio.music(line.music);
+    type(line.text, () => {
+      if (line.button) showButtons([{ label: line.button, cls: 'solo', onClick: step }]);
+      else { waiting = step; nextEl.style.visibility = 'visible'; }
+    });
+  };
+  step();
+}
+
+// tap anywhere to finish the line / advance
+$('stage').addEventListener('click', () => {
+  if (typing) { finishTyping(); return; }
+  if (waiting) { const s = waiting; waiting = null; sfx.tick(); s(); }
+});
+
+function ask() {
+  showImg('appointment');
+  type(QUESTION, () => {
+    showButtons(CHOICES.map((c) => ({
+      label: c.label, cls: c.used ? 'used' : '', onClick: () => choose(c),
+    })));
+  });
+}
+
+function choose(c) {
+  if (c.right) {
+    play(OUTRO, () => { $('final').classList.add('show'); confetti(); });
+  } else {
+    c.used = true;
+    sfx.buzz();
+    play([{ img: 'wrong', text: c.wrong, shake: true }], ask);
+  }
+}
+
+function startStory() {
+  CHOICES.forEach((c) => (c.used = false));
+  $('final').classList.remove('show');
+  $('faces').innerHTML = '';
+  audio.music('bgm');
+  play(INTRO, ask);
+}
+
+$('start').addEventListener('click', () => {
+  audio.start();
+  $('mute').style.display = 'block';
+  $('title').classList.add('hide');
+  setTimeout(startStory, 400);
+});
+$('replay').addEventListener('click', startStory);
+
+/* ---------- greeting page: lots of faces ---------- */
+function faces() {
+  const box = $('faces');
+  box.innerHTML = '';
+  const srcs = [IMG.greeting1, IMG.greeting2];
+  const N = 16;
+  for (let k = 0; k < N; k++) {
+    const img = document.createElement('img');
+    img.className = 'face';
+    img.src = srcs[k % 2];
+    // spread over a jittered grid so they cover the screen without piling up
+    const col = k % 4, row = (k / 4) | 0;
+    const x = (col + 0.5 + (Math.random() - 0.5) * 0.7) * 25;
+    const y = (row + 0.5 + (Math.random() - 0.5) * 0.6) * 17 + 2;
+    img.style.left = x + 'vw';
+    img.style.top = y + 'vh';
+    img.style.setProperty('--w', 70 + Math.random() * 60 + 'px');
+    img.style.setProperty('--r', (Math.random() - 0.5) * 30 + 'deg');
+    img.style.setProperty('--d', k * 0.09 + 's');
+    box.appendChild(img);
+    setTimeout(() => sfx.pop(), k * 90);
+  }
+}
+
+/* ---------- audio: background tracks (looped) + small sound effects, all via Web Audio ---------- */
+const audio = (() => {
+  const TRACKS = { bgm: 'sound/nungoya.mp3', birthday: 'sound/birthday.mp3' };
+  const MUSIC_VOL = 0.8;
+  // fetch the files right away; decode once the AudioContext exists (after the first tap)
+  const raw = {};
+  for (const [k, url] of Object.entries(TRACKS)) raw[k] = fetch(url).then((r) => r.arrayBuffer());
+  const buffers = {};
+  let ctx, master, musicGain, current = null, wanted = null, source = null, muted = false;
+
+  function decode(k) {
+    return raw[k].then((ab) => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)))
+      .then((buf) => { buffers[k] = buf; if (wanted === k && current !== k) startTrack(k); });
+  }
+  function startTrack(k) {
+    const t = ctx.currentTime;
+    if (source) {
+      const old = source, oldGain = old._g;
+      oldGain.gain.setTargetAtTime(0, t, 0.15);
+      setTimeout(() => { try { old.stop(); } catch (e) {} }, 800);
+    }
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = buffers[k]; src.loop = true;
+    g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(1, t, 0.1);
+    src.connect(g).connect(musicGain); src._g = g;
+    src.start();
+    source = src; current = k;
+  }
+  return {
+    start() {
+      if (ctx) return;
+      // iOS 17+: play even when the ringer switch is on silent
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 1;
+      master.connect(ctx.destination);
+      musicGain = ctx.createGain(); musicGain.gain.value = MUSIC_VOL;
+      musicGain.connect(master);
+      ctx.resume();
+      Object.keys(TRACKS).forEach((k) => decode(k).catch((e) => console.warn('audio', k, e)));
+    },
+    music(k) {
+      wanted = k;
+      if (!ctx || current === k) return;
+      if (buffers[k]) startTrack(k); // otherwise starts as soon as it finishes decoding
+    },
+    get ctx() { return ctx; },
+    get out() { return master; },
+    toggle() {
+      muted = !muted;
+      if (master) master.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.05);
+      return muted;
+    },
+  };
+})();
+
+const sfx = (() => {
+  function tone(freq, dur, type = 'square', vol = 0.05, slide) {
+    const ctx = audio.ctx; if (!ctx) return;
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur);
+  }
+  return {
+    blip: () => tone(880 + Math.random() * 120, 0.04, 'square', 0.015),
+    tick: () => tone(1200, 0.05, 'triangle', 0.05),
+    pop: () => tone(500 + Math.random() * 400, 0.12, 'sine', 0.08, 1400),
+    buzz: () => tone(180, 0.35, 'sawtooth', 0.08, 110),
+    yay: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.25, 'triangle', 0.09), i * 90)),
+  };
+})();
+
+$('mute').addEventListener('click', (e) => {
+  e.stopPropagation();
+  $('mute').textContent = audio.toggle() ? '🔇' : '🔊';
+});
+
+/* ---------- drifting doodles ---------- */
+const FILLS = ['#F2F1F0', '#F2BE7E', '#F2836B', '#fff'];
+setInterval(() => {
+  const d = document.createElement('div');
+  if (Math.random() < 0.35) {
+    d.className = 'doodle spark'; d.textContent = '✦';
+    d.style.color = FILLS[(Math.random() * 3) | 0];
+  } else {
+    d.className = 'doodle';
+    const s = 8 + Math.random() * 14;
+    d.style.width = d.style.height = s + 'px';
+    d.style.background = FILLS[(Math.random() * FILLS.length) | 0];
+  }
+  d.style.left = Math.random() * 100 + 'vw';
+  d.style.animationDuration = 7 + Math.random() * 5 + 's';
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 13000);
+}, 1000);
+
+/* ---------- confetti ---------- */
+function confetti() {
+  const cv = $('confetti'), c = cv.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  c.scale(dpr, dpr);
+  const colors = ['#D9C196', '#F2BE7E', '#F2836B', '#0D0D0D', '#ffffff'];
+  const ps = Array.from({ length: 140 }, () => ({
+    x: innerWidth / 2, y: innerHeight * 0.4,
+    vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4,
+    s: 5 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
+    col: colors[(Math.random() * colors.length) | 0],
+  }));
+  let frames = 0;
+  (function tick() {
+    c.clearRect(0, 0, innerWidth, innerHeight);
+    ps.forEach((p) => {
+      p.vy += 0.35; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.r);
+      c.fillStyle = p.col; c.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      c.restore();
+    });
+    if (++frames < 180) requestAnimationFrame(tick);
+    else c.clearRect(0, 0, innerWidth, innerHeight);
+  })();
+}
+</script>
+</body>
+</html>
